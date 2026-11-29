@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>漢字ノート</title>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@700&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#111;--sub:#8a8a8a;--line:#e6e6e6;--ok:#1f8a5b;--ng:#c8412f;
+ --mincho:"Zen Old Mincho","Hiragino Mincho ProN","Yu Mincho",serif;--sans:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;
+ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:#fff}
+body{color:var(--ink);font-family:var(--sans);max-width:520px;margin:0 auto;padding:0 22px 32px}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+h1{font-family:var(--mincho);font-size:24px;margin:22px 0 10px}
+.card{text-align:center;padding:28px 0 22px}
+.kan{font-family:var(--mincho);font-size:clamp(44px,16vw,76px);line-height:1.15}
+.fur{font-size:20px;margin-top:8px;letter-spacing:.08em;color:#444;min-height:1.4em}
+.fur.big{font-size:30px;color:var(--ink);margin:0}
+.row{display:flex;gap:10px;margin-top:12px}
+.btn{flex:1;padding:14px 8px;border:1px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);font:700 16px var(--sans);cursor:pointer}
+.btn.main{background:var(--ink);color:#fff}
+.btn.sub{flex:0 0 auto;padding:14px 22px}
+.btn:disabled{opacity:.3}
+.btn small{display:block;font-weight:400;font-size:12px;color:var(--sub);margin-top:2px}
+.rates{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.rates .btn{border-radius:12px;padding:12px 2px;font-size:14px}
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:26px}
+.modes .btn{border-radius:12px;padding:16px 4px;line-height:1.35;border-color:var(--line)}
+.hint{color:var(--sub);font-size:14px;margin:14px 0 0;text-align:center}
+.link{display:block;margin:16px auto 0;border:0;background:none;color:var(--sub);font:14px var(--sans);padding:8px;cursor:pointer;text-decoration:underline}
+.top{display:flex;justify-content:space-between;align-items:center;padding:16px 0 4px}
+.top button{border:0;background:none;color:var(--ink);font:700 15px var(--sans);padding:8px 0;cursor:pointer}
+.top span{font-size:14px;color:var(--sub)}
+.cnts{display:flex;gap:18px;justify-content:center;font-size:13px;color:var(--sub);margin-top:6px}.cnts i{font-style:normal;color:var(--ink);font-weight:700}
+.deck{display:flex;justify-content:space-between;align-items:center;width:100%;padding:18px 0;border:0;border-bottom:1px solid var(--line);background:#fff;color:var(--ink);font:16px var(--sans);text-align:left;cursor:pointer}
+.deck b{font-size:18px}.deck span{font-size:13px;color:var(--sub)}.deck i{font-style:normal;color:var(--ink);font-weight:700}
+.kan.pr span{color:#c4c4c4}.kan.pr span.cur{color:var(--ink)}
+.slots{display:flex;gap:6px;justify-content:center;margin-top:12px}.slots span{width:22px;height:22px;border:1px solid var(--line)}.slots .cur{border:2px solid var(--ink)}
+.pads{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:8px;margin-top:14px}
+.pad{position:relative;width:min(100%,60vh);margin:14px auto 0;aspect-ratio:1;background:#fff;border:1px solid var(--ink);
+ background-image:linear-gradient(var(--line),var(--line)),linear-gradient(var(--line),var(--line));
+ background-size:1px 100%,100% 1px;background-position:center,center;background-repeat:no-repeat}
+.pad canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.pad .guide{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--mincho);font-size:min(72vw,360px);line-height:1;opacity:.12;pointer-events:none}
+.fb{margin-top:14px;text-align:center}
+.mark{font-size:44px;font-weight:700;line-height:1}.mark.o{color:var(--ok)}.mark.x{color:var(--ng)}
+.ans{font-family:var(--mincho);font-size:30px;margin:6px 0}
+.big{font-family:var(--mincho);font-size:48px;margin:0}
+.res{display:grid;grid-template-columns:34px 1fr auto;gap:8px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.res .mark{font-size:24px;text-align:center}
+.li{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.res b,.li b{font-family:var(--mincho);font-size:22px}.res small,.li small{color:var(--sub);display:block}
+.li button{border:0;background:none;color:var(--sub);font:14px var(--sans);padding:8px 6px;cursor:pointer}.li .del{color:var(--ng)}
+.li .ed{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr auto auto;gap:8px}
+form{display:grid;gap:10px;margin:14px 0 6px}
+input,textarea{padding:13px 4px;border:0;border-bottom:1px solid var(--ink);border-radius:0;background:#fff;color:var(--ink);font:16px var(--sans);width:100%}
+textarea{border:1px solid var(--line);padding:10px;min-height:90px;resize:vertical}
+h2{font-size:14px;font-weight:700;margin:26px 0 0;color:var(--sub)}
+.empty{text-align:center;color:#444;line-height:1.9;padding:40px 0 12px}
+</style>
+</head>
+<body>
+<div id="view"></div>
+<script>
+const KEY="kanji-note.v4",PASS=70,N=64,R=3,DAY=864e5,MIN=6e4,NEWLIM=20,FONT='"Zen Old Mincho","Hiragino Mincho ProN","Yu Mincho",serif';
+const RATE=["もう一度","難しい","普通","簡単"];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const view=document.getElementById("view"),$=id=>document.getElementById(id);
+const uid=()=>Math.random().toString(36).slice(2,9),today=()=>new Date().toDateString();
+const mk=(w,r)=>({id:uid(),w,r,ease:2.5,ivl:0,due:0,reps:0,first:""});
+
+/* ---- 保存 ---- */
+let D={decks:[]};
+try{D=JSON.parse(localStorage.getItem(KEY))||D}catch(e){}
+if(!D.decks.length){try{const old=JSON.parse(localStorage.getItem("kanji-note.v3.cards"));
+  if(old&&old.length)D.decks.push({id:uid(),name:"漢字",cards:old.map(o=>mk(o.w,o.r)),best:+localStorage.getItem("kanji-note.v3.best")||0})}catch(e){}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
+let curId=null,Q=[],shown=false,pi=0;
+const cur=()=>D.decks.find(d=>d.id===curId);
+
+/* ---- 復習スケジュール（Anki風：もう一度／難しい／普通／簡単） ---- */
+function next(c,rt){
+  let ease=c.ease,ivl=c.ivl,now=Date.now();
+  if(ivl===0){ // 新規・学習中
+    if(rt===0)return{ease,ivl:0,due:now+MIN};
+    if(rt===1)return{ease,ivl:0,due:now+10*MIN};
+    return{ease,ivl:rt===2?1:4,due:now+(rt===2?1:4)*DAY};
+  }
+  if(rt===0)return{ease:Math.max(1.3,ease-.2),ivl:1,due:now+10*MIN};
+  if(rt===1){ease=Math.max(1.3,ease-.15);ivl=Math.max(ivl+1,Math.round(ivl*1.2))}
+  else if(rt===2)ivl=Math.max(ivl+1,Math.round(ivl*ease));
+  else{ease+=.15;ivl=Math.max(ivl+1,Math.round(ivl*ease*1.3))}
+  return{ease,ivl,due:now+ivl*DAY};
+}
+function lab(ms){
+  if(ms<36e5)return Math.max(1,Math.round(ms/MIN))+"分";
+  if(ms<DAY)return Math.round(ms/36e5)+"時間";
+  const d=Math.round(ms/DAY);return d<30?d+"日":d<365?(d/30).toFixed(1).replace(".0","")+"か月":(d/365).toFixed(1).replace(".0","")+"年";
+}
+function newLeft(d){const t=today();return Math.max(0,NEWLIM-d.cards.filter(c=>c.first===t).length)}
+function counts(d){const now=Date.now();
+  return{r:d.cards.filter(c=>c.reps>0&&c.due<=now).length,n:Math.min(newLeft(d),d.cards.filter(c=>c.reps===0).length)}}
+function buildQ(d){const now=Date.now();
+  const rev=d.cards.filter(c=>c.reps>0&&c.due<=now).sort((a,b)=>a.due-b.due);
+  const nw=d.cards.filter(c=>c.reps===0).slice(0,newLeft(d));
+  Q=rev.concat(nw).map(c=>c.id);shown=false;
+}
+
+/* ---- 採点：お手本の字形と手書きを、位置と大きさをそろえて重ね合わせる ---- */
+function norm(src){
+  const w=src.width,h=src.height,d=src.getContext("2d").getImageData(0,0,w,h).data;
+  let x0=w,y0=h,x1=-1,y1=-1;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>40){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+  if(x1<0)return null;
+  const bw=x1-x0+1,bh=y1-y0+1,s=(N-8)/Math.max(bw,bh);
+  const c=document.createElement("canvas");c.width=c.height=N;const g=c.getContext("2d");
+  g.drawImage(src,x0,y0,bw,bh,(N-bw*s)/2,(N-bh*s)/2,bw*s,bh*s);
+  const o=g.getImageData(0,0,N,N).data,a=new Uint8Array(N*N);
+  for(let i=0;i<N*N;i++)a[i]=o[i*4+3]>40?1:0;
+  return a;
+}
+const tplCache={};
+async function tpl(ch){
+  if(tplCache[ch])return tplCache[ch];
+  try{await document.fonts.load(`700 200px "Zen Old Mincho"`,ch)}catch(e){}
+  const c=document.createElement("canvas");c.width=c.height=240;
+  const g=c.getContext("2d");g.fillStyle="#000";g.textAlign="center";g.textBaseline="middle";g.font=`700 200px ${FONT}`;g.fillText(ch,120,126);
+  return tplCache[ch]=norm(c);
+}
+function dil(a){
+  const t=new Uint8Array(N*N),o=new Uint8Array(N*N);
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){let v=0;for(let k=-R;k<=R&&!v;k++){const xx=x+k;if(xx>=0&&xx<N&&a[y*N+xx])v=1}t[y*N+x]=v}
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){let v=0;for(let k=-R;k<=R&&!v;k++){const yy=y+k;if(yy>=0&&yy<N&&t[yy*N+x])v=1}o[y*N+x]=v}
+  return o;
+}
+async function scoreOf(cv,ch){
+  const u=norm(cv),t=await tpl(ch);
+  if(!u||!t)return 0;
+  const du=dil(u),dt=dil(t);let T=0,U=0,cov=0,pre=0;
+  for(let i=0;i<N*N;i++){if(t[i]){T++;if(du[i])cov++}if(u[i]){U++;if(dt[i])pre++}}
+  if(U<25)return 0;
+  const c=cov/T,p=pre/U;return Math.round(200*c*p/(c+p||1));
+}
+function pad(ch,guide){
+  const el=document.createElement("div");el.className="pad";
+  el.innerHTML=`<span class="guide"${guide?"":" hidden"}>${esc(ch)}</span><canvas width="480" height="480"></canvas>`;
+  const cv=el.querySelector("canvas"),x=cv.getContext("2d"),g=el.firstChild;
+  let on=null,last=null,w=0,penSeen=false;
+  const pos=e=>{const b=cv.getBoundingClientRect();return[(e.clientX-b.left)*480/b.width,(e.clientY-b.top)*480/b.height]};
+  // 太さ：ペンは筆圧、指・マウスは速く動かすほど細く
+  const width=(e,a,b)=>{
+    let t;
+    if(e.pointerType==="pen"&&e.pressure>0)t=Math.pow(e.pressure,.8);
+    else t=Math.max(.25,Math.min(.8,.8-Math.hypot(b[0]-a[0],b[1]-a[1])/60));
+    return 10+26*t;
+  };
+  cv.onpointerdown=e=>{
+    if(e.pointerType==="pen")penSeen=true;
+    else if(penSeen&&e.pointerType==="touch")return; // ペンを使っている間は手のひらを無視
+    e.preventDefault();cv.setPointerCapture(e.pointerId);on=e.pointerId;last=pos(e);w=width(e,last,last);
+    x.fillStyle="#111";x.beginPath();x.arc(last[0],last[1],w/2,0,6.2832);x.fill();
+  };
+  cv.onpointermove=e=>{
+    if(on!==e.pointerId)return;
+    const evs=e.getCoalescedEvents?e.getCoalescedEvents():[];
+    for(const ev of evs.length?evs:[e]){
+      const p=pos(ev);if(Math.hypot(p[0]-last[0],p[1]-last[1])<1)continue;
+      w=w*.6+width(ev,last,p)*.4; // 太さをなめらかに変える
+      x.strokeStyle="#111";x.lineWidth=w;x.lineCap="round";
+      x.beginPath();x.moveTo(last[0],last[1]);x.lineTo(p[0],p[1]);x.stroke();last=p;
+    }
+  };
+  cv.onpointerup=cv.onpointercancel=e=>{if(on===e.pointerId)on=null};
+  cv.oncontextmenu=e=>e.preventDefault();
+  return{el,clear:()=>x.clearRect(0,0,480,480),score:()=>scoreOf(cv,ch),lock:()=>cv.style.pointerEvents="none",showGuide:v=>g.hidden=!v};
+}
+const slots=(w,j)=>`<div class="slots">${[...w].map((_,i)=>`<span class="${i===j?"cur":""}"></span>`).join("")}</div>`;
+
+/* ---- デッキ一覧 ---- */
+function home(){
+  view.innerHTML=`<h1>漢字ノート</h1>
+  ${D.decks.length?`<div>${D.decks.map(d=>{const c=counts(d);return `<button class="deck" data-id="${d.id}"><b>${esc(d.name)}</b>
+   <span><i>${c.n}</i> 新規　<i>${c.r}</i> 復習　全${d.cards.length}枚</span></button>`}).join("")}</div>`
+  :`<div class="empty">デッキがありません。<br>デッキを作って、カードを入れましょう。</div>`}
+  <form id="nf"><input id="nn" placeholder="新しいデッキの名前" maxlength="30" required autocomplete="off"><button class="btn main" type="submit">デッキを作る</button></form>
+  ${D.decks.length?"":`<button class="link" id="sm">サンプルデッキを入れる</button>`}`;
+  view.querySelectorAll(".deck").forEach(b=>b.onclick=()=>{curId=b.dataset.id;buildQ(cur());deckView()});
+  $("nf").onsubmit=e=>{e.preventDefault();const n=$("nn").value.trim();if(!n)return;
+    const d={id:uid(),name:n,cards:[],best:0};D.decks.push(d);save();curId=d.id;buildQ(d);browse()};
+  if($("sm"))$("sm").onclick=()=>{const d={id:uid(),name:"サンプル",best:0,
+    cards:[["火山","かざん"],["小川","おがわ"],["水道","すいどう"],["学校","がっこう"],["自転車","じてんしゃ"]].map(a=>mk(...a))};
+    D.decks.push(d);save();home()};
+}
+
+/* ---- デッキ：暗記カード＋3つのモード ---- */
+function deckView(){
+  const d=cur();Q=Q.filter(id=>d.cards.some(c=>c.id===id));
+  const c=Q.length?d.cards.find(x=>x.id===Q[0]):null;
+  const nn=Q.filter(id=>d.cards.find(x=>x.id===id).reps===0).length,rr=Q.length-nn,has=d.cards.length>0;
+  view.innerHTML=`<div class="top"><button id="bk">‹ デッキ</button><span>${esc(d.name)}</span></div>
+  <div class="cnts"><span>新規 <i>${nn}</i></span><span>復習 <i>${rr}</i></span></div>
+  ${c?`<div class="card" id="cd"><div class="kan">${esc(c.w)}</div><div class="fur">${shown?esc(c.r):""}</div></div>
+   ${shown?`<div class="rates">${[0,1,2,3].map(r=>`<button class="btn" data-r="${r}">${RATE[r]}<small>${lab(next(c,r).due-Date.now())}</small></button>`).join("")}</div>`
+   :`<div class="row"><button class="btn main" id="sh">答えを見る</button></div>`}`
+  :`<div class="empty">${has?"今日の復習は終わりです。":"カードがありません。"}</div>`}
+  <div class="modes"><button class="btn" id="m1" ${has?"":"disabled"}>練習<small>漢字を書く</small></button>
+   <button class="btn" id="m2" ${has?"":"disabled"}>小テスト<small>書いて採点</small></button>
+   <button class="btn" id="m3" ${has?"":"disabled"}>テスト<small>本番</small></button></div>
+  <p class="hint">${d.best?`テストの最高点　${d.best}点`:"テストはまだ受けていません"}</p>
+  <button class="link" id="mk">カード一覧・追加</button>`;
+  $("bk").onclick=home;$("mk").onclick=browse;
+  $("m1").onclick=()=>{pi=c?d.cards.indexOf(c):0;ci=0;practice()};$("m2").onclick=()=>start("quiz");$("m3").onclick=()=>start("test");
+  if(c){
+    if(shown)view.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>rate(c,+b.dataset.r));
+    else{const f=()=>{shown=true;deckView()};$("sh").onclick=f;$("cd").onclick=f}
+  }
+}
+function rate(c,rt){
+  const n=next(c,rt);Object.assign(c,n,{reps:c.reps+1});if(!c.first)c.first=today();save();
+  Q.shift();if(n.due-Date.now()<20*MIN)Q.push(c.id);shown=false;deckView();
+}
+
+/* ---- カード一覧・追加（数に上限なし） ---- */
+function browse(){
+  const d=cur();let q="",edit=null;
+  view.innerHTML=`<div class="top"><button id="bk">‹ 戻る</button><span>${esc(d.name)}　<b id="tot"></b></span></div>
+  <h2>カードを追加</h2>
+  <form id="f"><input id="w" placeholder="漢字（例：火山）" required autocomplete="off"><input id="r" placeholder="ふりがな（例：かざん）" required autocomplete="off">
+  <button class="btn main" type="submit">追加する</button></form>
+  <h2>まとめて追加</h2>
+  <textarea id="bulk" placeholder="1行に1枚。漢字,ふりがな&#10;火山,かざん&#10;小川,おがわ" aria-label="まとめて追加"></textarea>
+  <div class="row"><button class="btn" id="imp">まとめて追加</button><button class="btn" id="exp">書き出す</button></div>
+  <div id="msg" class="hint" role="status" style="margin:8px 0 0"></div>
+  <h2>カード</h2><input id="q" type="search" placeholder="検索（漢字・ふりがな）" aria-label="検索" autocomplete="off"><div id="ls"></div>
+  <h2>デッキ</h2>
+  <form id="rn"><input id="dn" value="${esc(d.name)}" maxlength="30" aria-label="デッキ名"><button class="btn" type="submit">名前を変える</button></form>
+  <button class="link" id="dd" style="color:var(--ng)">このデッキを削除</button>`;
+  const msg=t=>$("msg").textContent=t;
+  function list(){
+    const k=q.trim(),L=d.cards.filter(c=>!k||c.w.includes(k)||c.r.includes(k));
+    $("tot").textContent=d.cards.length+"枚";
+    $("ls").innerHTML=L.slice(0,200).map(c=>edit===c.id
+     ?`<div class="li"><div class="ed"><input data-e="w" value="${esc(c.w)}" aria-label="漢字"><input data-e="r" value="${esc(c.r)}" aria-label="ふりがな">
+       <button data-s="${c.id}">保存</button><button data-x="1">取消</button></div></div>`
+     :`<div class="li"><div><b>${esc(c.w)}</b><small>${esc(c.r)}　${c.reps?"次回 "+(c.due<=Date.now()?"今":lab(c.due-Date.now())+"後"):"新規"}</small></div>
+       <span><button data-ed="${c.id}">編集</button><button class="del" data-d="${c.id}">削除</button></span></div>`).join("")
+     +(L.length>200?`<p class="hint">ほか ${L.length-200}枚（検索で絞り込めます）</p>`:"")||`<p class="hint">カードがありません。</p>`;
+    $("ls").querySelectorAll("[data-ed]").forEach(b=>b.onclick=()=>{edit=b.dataset.ed;list()});
+    $("ls").querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>{edit=null;list()});
+    $("ls").querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{
+      const c=d.cards.find(x=>x.id===b.dataset.s),w=$("ls").querySelector("[data-e=w]").value.trim(),r=$("ls").querySelector("[data-e=r]").value.trim();
+      if(w&&r){c.w=w;c.r=r;save()}edit=null;list()});
+    $("ls").querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{d.cards=d.cards.filter(c=>c.id!==b.dataset.d);save();list()});
+  }
+  list();
+  $("bk").onclick=()=>{buildQ(d);deckView()};
+  $("q").oninput=e=>{q=e.target.value;list()};
+  $("f").onsubmit=e=>{e.preventDefault();const w=$("w").value.trim(),r=$("r").value.trim();if(!w||!r)return;
+    if(d.cards.some(c=>c.w===w)){msg(`「${w}」はもうあります。`);return}
+    d.cards.push(mk(w,r));save();$("w").value=$("r").value="";$("w").focus();msg(`「${w}」を追加しました。`);list()};
+  $("imp").onclick=()=>{let add=0,skip=0;
+    $("bulk").value.split(/\r?\n/).forEach(l=>{const p=l.trim().split(/[,，\t、 　]+/);
+      if(p.length<2||!p[0]){if(l.trim())skip++;return}
+      if(d.cards.some(c=>c.w===p[0])){skip++;return}
+      d.cards.push(mk(p[0],p.slice(1).join("")));add++});
+    save();$("bulk").value="";msg(`${add}枚を追加しました${skip?`（${skip}行は読み取れないか重複のため除外）`:""}。`);list()};
+  $("exp").onclick=()=>{$("bulk").value=d.cards.map(c=>`${c.w},${c.r}`).join("\n");$("bulk").select();msg("コピーして保存できます。")};
+  $("rn").onsubmit=e=>{e.preventDefault();const n=$("dn").value.trim();if(n){d.name=n;save();msg("名前を変えました。")}};
+  $("dd").onclick=()=>{if(confirm(`「${d.name}」とカード${d.cards.length}枚を削除します。`)){D.decks=D.decks.filter(x=>x!==d);save();home()}};
+}
+
+/* ---- 練習（1字ずつ、大きな枠に書く） ---- */
+let ci=0;
+function practice(){
+  const d=cur(),c=d.cards[pi%d.cards.length],ch=[...c.w],p=pad(ch[ci],true);let guide=true;
+  const last=ci+1>=ch.length;
+  view.innerHTML=`<div class="top"><button id="bk">‹ 戻る</button><span>練習</span></div>
+  <div class="card" style="padding:10px 0 0"><div class="kan pr" style="font-size:36px">${ch.map((t,i)=>`<span class="${i===ci?"cur":""}">${esc(t)}</span>`).join("")}</div><div class="fur" style="font-size:16px;min-height:0">${esc(c.r)}</div></div>
+  <div id="host"></div>
+  <div class="row"><button class="btn sub" id="cl">消す</button><button class="btn" id="gd">お手本を隠す</button><button class="btn main" id="nx">${last?"次の語":"次の字"}</button></div>
+  <p class="hint">点数はつきません。ペンなら筆圧で太さが変わります。</p>`;
+  $("host").appendChild(p.el);
+  $("bk").onclick=deckView;
+  $("cl").onclick=p.clear;
+  $("gd").onclick=()=>{guide=!guide;p.showGuide(guide);$("gd").textContent=guide?"お手本を隠す":"お手本を出す"};
+  $("nx").onclick=()=>{ci++;if(ci>=ch.length){ci=0;pi++}practice()};
+}
+
+/* ---- 小テスト（1字ごとに採点）／テスト（最後にまとめて採点） ---- */
+let S=null;
+function start(kind){
+  const d=cur(),n=Math.min(kind==="quiz"?5:10,d.cards.length),L=shuffle(d.cards).slice(0,n);
+  S={kind,L,items:L.flatMap((c,k)=>[...c.w].map((ch,j)=>({k,j,ch}))),i:0,sc:L.map(()=>[]),graded:false,busy:false};ask();
+}
+function ask(){
+  const it=S.items[S.i],q=S.L[it.k],quiz=S.kind==="quiz",name=quiz?"小テスト":"テスト",lastItem=S.i+1===S.items.length;
+  S.pad=pad(it.ch,false);S.graded=false;
+  view.innerHTML=`<div class="top"><button id="bk">‹ やめる</button><span>${name}　${it.k+1} / ${S.L.length}</span></div>
+  <div class="card" style="padding:16px 0 0"><div class="fur big">${esc(q.r)}</div>${slots(q.w,it.j)}<p class="hint" style="margin:8px 0 0">黒い枠の字を書く</p></div>
+  <div id="host"></div><div id="fb"></div>
+  <div class="row"><button class="btn sub" id="cl">消す</button><button class="btn main" id="go">${quiz?"採点する":lastItem?"終わる":"次へ"}</button></div>`;
+  $("host").appendChild(S.pad.el);
+  $("bk").onclick=()=>{if(confirm("途中でやめますか？"))deckView()};
+  $("cl").onclick=()=>{if(!S.graded)S.pad.clear()};
+  $("go").onclick=submit;
+}
+function advance(){S.i++;S.i<S.items.length?ask():finish()}
+async function submit(){
+  if(S.busy)return;
+  if(S.graded){advance();return}
+  const it=S.items[S.i];S.busy=true;
+  const s=await S.pad.score();S.sc[it.k][it.j]=s;S.busy=false;
+  if(S.kind==="test"){advance();return}
+  const ok=s>=PASS;
+  S.graded=true;S.pad.lock();S.pad.showGuide(true);
+  $("cl").disabled=true;$("go").textContent=S.i+1===S.items.length?"結果を見る":"次へ";
+  $("fb").innerHTML=`<div class="fb"><div class="mark ${ok?"o":"x"}">${ok?"○":"×"}</div><div class="hint" style="margin:6px 0 0">${esc(it.ch)}　${s}点</div></div>`;
+}
+function finish(){
+  const d=cur(),quiz=S.kind==="quiz";
+  const res=S.L.map((q,k)=>{const sc=S.sc[k],avg=Math.round(sc.reduce((a,b)=>a+b,0)/sc.length);return{q,sc,avg,ok:sc.every(v=>v>=PASS)}});
+  const n=res.length,right=res.filter(r=>r.ok).length,pts=Math.round(res.reduce((a,r)=>a+r.avg,0)/n);let isBest=false;
+  if(!quiz&&pts>(d.best||0)){d.best=pts;isBest=true;save()}
+  view.innerHTML=`<div class="top"><span></span><span>${quiz?"小テスト":"テスト"}の結果</span></div>
+  <div class="card" style="padding:24px 0 16px"><div class="big">${quiz?`${right} / ${n}`:`${pts}点`}</div>
+  <div class="hint" style="margin:6px 0 0">${quiz?"正解":`100点満点　○ ${right} / ${n}問`}${isBest?"　最高点":""}</div></div>
+  <div>${res.map(r=>`<div class="res"><div class="mark ${r.ok?"o":"x"}">${r.ok?"○":"×"}</div>
+  <div><b>${esc(r.q.w)}</b><small>${esc(r.q.r)}　${r.sc.join("・")}点</small></div><div>${r.avg}点</div></div>`).join("")}</div>
+  <div class="row"><button class="btn" id="bk">デッキに戻る</button><button class="btn main" id="rt">もう一度</button></div>`;
+  $("bk").onclick=deckView;$("rt").onclick=()=>start(S.kind);
+}
+home();
+</script>
+
+</body>
+</html>
